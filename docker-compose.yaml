@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+  glances:
+    image: nicolargo/glances:3.4.0-full   # épingle une version (remplace si besoin)
+    container_name: glances
+    restart: unless-stopped
+    # Réseau : soit host, soit port mappé (choisis 1 des 2 blocs ci-dessous)
+
+    # Méthode 1 : réseau host (simple)
+    network_mode: host
+
+    # Méthode 2 : port mappé (décommente ces 2 lignes et supprime network_mode: host)
+    # ports:
+    #   - "61208:61208"
+
+    environment:
+      - TZ=Europe/Paris
+      # Lancement en mode serveur web
+      - GLANCES_OPT=--webserver --bind 0.0.0.0 --port 61208 --fs-free-space
+    pid: "host"   # permet d'afficher les processus/charge du host
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/tmp
+    volumes:
+      # Accès en lecture seule aux infos système du host
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /etc/os-release:/etc/os-release:ro
+      # Optionnel : métriques Docker (containers)
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
